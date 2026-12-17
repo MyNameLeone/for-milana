@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Для Миланы ✨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Comfortaa:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#ff4f8b; --pink-d:#e0336f; --rose:#ffd6e5; --ink:#4a2238; --muted:#9a6b82;
+    --hand:'Caveat','Segoe Print','Comic Sans MS',cursive;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{
+    font-family:'Comfortaa',system-ui,sans-serif;color:var(--ink);
+    background:radial-gradient(circle at 20% 15%,#ffe3ee 0,transparent 45%),
+               radial-gradient(circle at 85% 80%,#ffd0e2 0,transparent 50%),
+               linear-gradient(160deg,#fff0f5,#ffc9dc);
+    display:flex;align-items:center;justify-content:center;user-select:none;
+  }
+  #bg{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .float{position:absolute;top:-50px;opacity:.6;animation:snow linear forwards}
+  @keyframes snow{to{transform:translate(var(--dx,30px),115vh) rotate(200deg);opacity:.1}}
+
+  #progress{position:fixed;top:14px;left:0;right:0;display:flex;justify-content:center;gap:4px;z-index:2;font-size:15px}
+  #progress span{filter:grayscale(1);opacity:.3;transition:.4s}
+  #progress span.on{filter:none;opacity:1}
+  #progress span.cur{transform:scale(1.35)}
+
+  .card{
+    position:relative;z-index:1;width:min(92vw,440px);min-height:420px;max-height:88vh;overflow:auto;padding:32px 24px 26px;
+    background:rgba(255,255,255,.8);backdrop-filter:blur(10px);border-radius:28px;
+    box-shadow:0 20px 60px rgba(224,51,111,.25),inset 0 0 0 2px rgba(255,255,255,.8);
+    text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  }
+  .scene{animation:pop .5s cubic-bezier(.2,1.4,.4,1);display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+  @keyframes pop{from{opacity:0;transform:scale(.85) translateY(20px)}}
+  .shake{animation:shake .45s}
+  @keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+
+  .emoji{font-size:58px;line-height:1;animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+  .rebus{font-size:46px;letter-spacing:6px;line-height:1.1}
+  .tag{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px;color:var(--muted)}
+  h1,h2{font-family:var(--hand);margin:0;color:var(--pink-d);line-height:1.05}
+  h1{font-size:44px} h2{font-size:33px}
+  p{margin:0;font-size:15px;line-height:1.5;color:var(--muted)}
+  .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:52px}
+  .col{display:flex;flex-direction:column;gap:9px;width:100%}
+
+  button{
+    font-family:inherit;font-weight:700;font-size:15px;border:0;cursor:pointer;border-radius:999px;
+    padding:12px 26px;color:#fff;background:linear-gradient(135deg,var(--pink),var(--pink-d));
+    box-shadow:0 6px 18px rgba(224,51,111,.35);transition:transform .15s,box-shadow .15s,font-size .3s,padding .3s,background .3s;
+  }
+  button:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(224,51,111,.4)}
+  button:active{transform:scale(.96)}
+  button.ghost{background:#fff;color:var(--pink-d);box-shadow:0 4px 14px rgba(224,51,111,.18),inset 0 0 0 2px var(--rose)}
+  button.opt{width:100%;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--rose);text-align:center}
+  button.opt:hover{box-shadow:inset 0 0 0 2px var(--pink)}
+  button.opt.right{background:linear-gradient(135deg,#5bd59a,#2fb57a);color:#fff;box-shadow:none}
+  button.opt.wrong{background:#ffe1e8;color:#c22a55;box-shadow:none}
+  button.opt.chosen{background:linear-gradient(135deg,var(--pink),var(--pink-d));color:#fff;box-shadow:none}
+  .runaway{position:fixed;z-index:50;transition:left .28s cubic-bezier(.3,1.6,.5,1),top .28s cubic-bezier(.3,1.6,.5,1);white-space:nowrap}
+
+  .toast{min-height:22px;font-size:14px;color:var(--pink-d);font-weight:700;transition:.3s}
+
+  /* game */
+  .field{position:relative;width:100%;height:270px;border-radius:20px;overflow:hidden;
+    background:linear-gradient(180deg,#fff,#ffeef4);box-shadow:inset 0 0 0 2px var(--rose);touch-action:manipulation}
+  .catch{position:absolute;bottom:-50px;font-size:36px;cursor:pointer;animation:up linear forwards;padding:4px}
+  @keyframes up{to{transform:translateY(-350px)}}
+  .poof{position:absolute;font-weight:700;color:var(--pink-d);pointer-events:none;animation:poof .7s forwards}
+  @keyframes poof{to{transform:translateY(-40px) scale(1.4);opacity:0}}
+  .counter{font-family:var(--hand);font-size:28px;color:var(--pink-d)}
+  .basket{font-size:22px;min-height:28px;letter-spacing:2px}
+
+  /* slider */
+  .big{font-family:var(--hand);font-size:60px;color:var(--pink-d);line-height:1;transition:transform .2s}
+  input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:14px;border-radius:9px;
+    background:linear-gradient(90deg,var(--pink) var(--p,50%),var(--rose) var(--p,50%));outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;
+    background:#fff;box-shadow:0 3px 10px rgba(224,51,111,.4),inset 0 0 0 9px var(--pink);cursor:grab}
+  input[type=range]::-moz-range-thumb{width:34px;height:34px;border:0;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(224,51,111,.4),inset 0 0 0 9px var(--pink)}
+
+  /* compliments */
+  .bubble{position:relative;width:100%;min-height:96px;padding:18px;border-radius:22px;background:#fff;
+    box-shadow:inset 0 0 0 2px var(--rose);font-family:var(--hand);font-size:27px;color:var(--ink);
+    display:flex;align-items:center;justify-content:center;line-height:1.15}
+  .bubble.in{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+
+  /* scratch */
+  .scratch{position:relative;width:100%;height:180px;border-radius:20px;overflow:hidden;
+    background:linear-gradient(135deg,#fff,#ffe6ef);box-shadow:inset 0 0 0 2px var(--rose);
+    display:flex;align-items:center;justify-content:center;padding:18px}
+  .scratch .secret{font-family:var(--hand);font-size:31px;color:var(--pink-d);line-height:1.15}
+  .scratch canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none;transition:opacity .6s}
+
+  /* envelope */
+  .envelope{position:relative;width:230px;height:150px;margin:36px auto 8px;cursor:pointer}
+  .envelope .back{position:absolute;inset:0;background:#f06a98;border-radius:8px}
+  .envelope .letter{position:absolute;left:12px;right:12px;top:10px;height:130px;background:#fff;border-radius:6px;
+    transition:transform .8s .4s cubic-bezier(.3,1.3,.5,1);display:flex;align-items:center;justify-content:center;font-size:38px}
+  .envelope .front{position:absolute;inset:0;border-radius:8px;
+    background:linear-gradient(to top right,#ff8fb4 50%,transparent 50.5%) left/50.5% 100% no-repeat,
+               linear-gradient(to top left,#ff86ae 50%,transparent 50.5%) right/50.5% 100% no-repeat}
+  .envelope .flap{position:absolute;left:0;right:0;top:0;height:95px;transform-origin:top;transition:transform .5s;z-index:3;
+    background:linear-gradient(to bottom right,#ff5f92 50%,transparent 50.5%) left/50.5% 100% no-repeat,
+               linear-gradient(to bottom left,#ff5f92 50%,transparent 50.5%) right/50.5% 100% no-repeat}
+  .envelope .seal{position:absolute;left:50%;top:74px;transform:translate(-50%,-50%);font-size:28px;z-index:4;transition:.3s}
+  .envelope.open .flap{transform:rotateX(180deg);z-index:0}
+  .envelope.open .seal{opacity:0}
+  .envelope.open .letter{transform:translateY(-65px)}
+  .envelope:not(.open){animation:wiggle 1.8s infinite}
+  @keyframes wiggle{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-4deg)}90%{transform:rotate(4deg)}95%{transform:rotate(-2deg)}}
+
+  .paper{width:100%;text-align:left;font-family:var(--hand);font-size:24px;line-height:1.3;color:var(--ink);white-space:pre-wrap}
+  .paper .cursor{display:inline-block;width:2px;height:22px;background:var(--pink);vertical-align:middle;animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  /* ticket */
+  .ticket{position:relative;width:100%;border-radius:18px;background:linear-gradient(135deg,#ff6b9b,#ff4f8b 60%,#e0336f);
+    color:#fff;text-align:left;padding:18px 20px;box-shadow:0 12px 30px rgba(224,51,111,.35);animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+  .ticket::before,.ticket::after{content:"";position:absolute;top:58%;width:22px;height:22px;border-radius:50%;background:#fff4f8}
+  .ticket::before{left:-11px} .ticket::after{right:-11px}
+  .ticket .t-head{font-family:var(--hand);font-size:30px;line-height:1}
+  .ticket .t-sub{font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.85;margin-bottom:10px}
+  .ticket .t-line{border-top:2px dashed rgba(255,255,255,.55);margin:12px 0}
+  .ticket .t-row{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0}
+  .ticket .t-row b{text-align:right}
+  .ticket .t-foot{font-size:11px;opacity:.85;margin-top:6px}
+
+  .confetti{position:fixed;top:-40px;z-index:60;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="progress"></div>
+<div class="card" id="card"></div>
+
+<script>
+/* ======= Тексты можно менять здесь ======= */
+const CONFIG = {
+  to: 'Милана',
+  from: 'Лев',
+  fromTo: 'Льву',
+  secret: 'Мне очень нравится проводить с тобой время 🙂',
+  letter:
+`Милана,
+
+спасибо, что дошла до конца и не сдалась на кнопке «Нет» 😄
+
+Мне правда очень приятно с тобой общаться — с тобой легко, весело и время пролетает незаметно. Поэтому я решил, что обычного «пойдём гулять?» маловато, и сделал вот это.
+
+Держи официальное приглашение. Не потеряй!`,
+};
+/* ========================================= */
+
+const card = document.getElementById('card');
+const progress = document.getElementById('progress');
+const answers = { format: 'Сюрприз от Льва 🎁', when: 'Когда скажешь', snacks: {} };
+let cleanups = [];
+let step = 0;
+
+/* ---------- utils ---------- */
+const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+const rand = (a, b) => Math.random() * (b - a) + a;
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = (arr) => [...arr].sort(() => Math.random() - .5);
+
+let actx;
+function beep(freq = 660, dur = .12, type = 'sine') {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(.1, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + dur);
+    o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + dur);
+  } catch (e) {}
+}
+const yay = () => { beep(660, .1); setTimeout(() => beep(880, .1), 90); setTimeout(() => beep(1175, .18), 180); };
+const nope = () => beep(180, .18, 'triangle');
+function shake() { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); nope(); }
+
+function confetti(n = 80, set = ['✨', '🎉', '🌸', '❄️', '💫', '🩷', '⭐']) {
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti'; c.textContent = pick(set);
+    c.style.left = rand(0, 100) + 'vw';
+    c.style.fontSize = rand(16, 34) + 'px';
+    c.style.animationDuration = rand(2.5, 5) + 's';
+    c.style.animationDelay = rand(0, 1.2) + 's';
+    document.body.appendChild(c);
+    c.addEventListener('animationend', () => c.remove());
+  }
+}
+const nextBtn = (where, text = 'Дальше →') => { const b = h(`<button>${text}</button>`); b.onclick = next; where.append(b); return b; };
+
+/* фон: снежинки и звёздочки */
+setInterval(() => {
+  const f = document.createElement('div');
+  f.className = 'float'; f.textContent = pick(['❄️', '✨', '❄', '🩷', '⭐', '❄️']);
+  f.style.left = rand(0, 100) + 'vw'; f.style.fontSize = rand(12, 28) + 'px';
+  f.style.setProperty('--dx', rand(-60, 60) + 'px');
+  f.style.animationDuration = rand(8, 14) + 's';
+  document.getElementById('bg').appendChild(f);
+  f.addEventListener('animationend', () => f.remove());
+}, 650);
+
+/* убегающая кнопка */
+function runaway(btn, phrases, onFlee) {
+  let n = 0, last = 0;
+  const flee = (e) => {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    const now = Date.now(); if (now - last < 120) return; last = now;
+    if (!btn.classList.contains('runaway')) {
+      const r = btn.getBoundingClientRect();
+      const ph = document.createElement('span');
+      ph.style.cssText = `display:inline-block;width:${r.width}px;height:${r.height}px`;
+      btn.replaceWith(ph);
+      btn.style.left = r.left + 'px'; btn.style.top = r.top + 'px';
+      btn.classList.add('runaway'); document.body.appendChild(btn);
+      void btn.offsetWidth;
+    }
+    n++;
+    btn.textContent = phrases[Math.min(n, phrases.length - 1)];
+    const w = btn.offsetWidth, hh = btn.offsetHeight, m = 14;
+    let x, y, tries = 0;
+    const cr = card.getBoundingClientRect();
+    do { x = rand(m, innerWidth - w - m); y = rand(m + 40, innerHeight - hh - m); tries++; }
+    while (tries < 20 && x + w > cr.left && x < cr.right && y + hh > cr.bottom - 130 && y < cr.bottom);
+    btn.style.left = x + 'px'; btn.style.top = y + 'px';
+    beep(rand(500, 900), .06, 'square');
+    onFlee && onFlee(n);
+  };
+  btn.addEventListener('mouseenter', flee);
+  btn.addEventListener('touchstart', flee, { passive: false });
+  btn.addEventListener('click', flee);
+  cleanups.push(() => btn.remove());
+}
+
+/* вопрос с правильным ответом (wrongMsg === null → правильный) */
+function quiz({ emoji, rebus, tag, q, options, rightMsg = 'Правильно! 🎉' }) {
+  const s = h(`<div class="scene">
+    ${rebus ? `<div class="rebus">${rebus}</div>` : `<div class="emoji">${emoji}</div>`}
+    <div class="tag">${tag}</div>
+    <h2>${q}</h2>
+    <div class="col"></div>
+    <div class="toast"></div>
+  </div>`);
+  card.append(s);
+  const col = s.querySelector('.col'), t = s.querySelector('.toast');
+  let locked = false;
+  shuffle(options).forEach(([label, wrongMsg]) => {
+    const b = h(`<button class="opt"></button>`); b.textContent = label;
+    b.onclick = () => {
+      if (locked) return;
+      if (wrongMsg) { b.classList.add('wrong'); t.textContent = wrongMsg; shake(); }
+      else { locked = true; b.classList.add('right'); t.textContent = rightMsg; yay(); confetti(20); setTimeout(next, 1300); }
+    };
+    col.append(b);
+  });
+}
+
+/* вопрос-выбор: правильного нет, ответ запоминается */
+function choice({ emoji, tag, q, options, key, sub = '' }) {
+  const s = h(`<div class="scene">
+    <div class="emoji">${emoji}</div>
+    <div class="tag">${tag}</div>
+    <h2>${q}</h2>
+    ${sub ? `<p>${sub}</p>` : ''}
+    <div class="col"></div>
+    <div class="toast"></div>
+  </div>`);
+  card.append(s);
+  const col = s.querySelector('.col'), t = s.querySelector('.toast');
+  let locked = false;
+  options.forEach(([label, reaction]) => {
+    const b = h(`<button class="opt"></button>`); b.textContent = label;
+    b.onclick = () => {
+      if (locked) return; locked = true;
+      b.classList.add('chosen'); answers[key] = label; t.textContent = reaction; yay();
+      setTimeout(next, 1500);
+    };
+    col.append(b);
+  });
+}
+
+/* ---------- scenes ---------- */
+const scenes = [
+  /* Старт */
+  () => {
+    const s = h(`<div class="scene">
+      <div class="emoji">💌</div>
+      <h1>Привет, ${CONFIG.to}!</h1>
+      <p>${CONFIG.from} сделал для тебя маленький квест.<br>Вопросы, игры и кое-что в конце 🎁</p>
+      <h2 style="font-size:28px;margin-top:4px">Сыграем?</h2>
+      <div class="row"><button id="yes">Давай! ✨</button><button class="ghost" id="no">Не хочу</button></div>
+      <div class="toast" id="t"></div>
+    </div>`);
+    card.append(s);
+    s.querySelector('#yes').onclick = next;
+    runaway(s.querySelector('#no'), ['Не хочу', 'Не-а 😜', 'Мимо!', 'Я быстрее', 'Даже не пытайся', 'Жми «Давай» 😏'],
+      () => s.querySelector('#t').textContent = pick(['Эта кнопка сломалась 🤷‍♂️', 'Ой, убежала!', 'Выбора особо нет 😌', 'Почти поймала!']));
+  },
+
+  /* Первое впечатление */
+  () => quiz({
+    emoji: '👀', tag: 'Вопрос 1',
+    q: 'Что Лев подумал, когда впервые тебя увидел?',
+    options: [
+      ['«Кто это?»', 'Ну почти... а дальше? 🙂'],
+      ['«Хочу пиццу»', 'Пиццу он хочет всегда, это не считается 🍕'],
+      ['«Где тут выход?»', 'Наоборот, хотелось остаться 😅'],
+      ['«Надо как-то познакомиться»', null],
+    ],
+    rightMsg: 'В точку! Пришлось набраться смелости 😄',
+  }),
+
+  /* Ребус 1 */
+  () => quiz({
+    rebus: '⛸️ ❄️ ☕', tag: 'Ребус 1 · угадай по эмодзи',
+    q: 'Что я предлагаю?',
+    options: [
+      ['Стать фигуристами', 'Олимпиада подождёт 😅'],
+      ['Заморозить кофе', 'Звучит как преступление ☕'],
+      ['Каток, а потом согреться кофе', null],
+    ],
+    rightMsg: 'Да! Обещаю держать, если будешь падать 😄',
+  }),
+
+  /* Правда или ложь */
+  () => quiz({
+    emoji: '🤥', tag: 'Правда или ложь',
+    q: 'Лев немного волновался, пока делал этот сайт',
+    options: [
+      ['Правда', null],
+      ['Ложь', 'Хотелось бы... но нет 😅'],
+    ],
+    rightMsg: 'Правда. Чуть-чуть. Ладно, не чуть-чуть 😅',
+  }),
+
+  /* Выбор формата свидания */
+  () => choice({
+    emoji: '🗺️', tag: 'Вопрос 2 · тут нет неправильных ответов', key: 'format',
+    q: 'Идеальная встреча — это...',
+    sub: 'Выбирай честно, это пригодится в конце 😉',
+    options: [
+      ['Прогулка по зимнему городу ❄️', 'Отлично, найду самые красивые улицы'],
+      ['Кино и огромный попкорн 🍿', 'Чур, сладкий! Или солёный? Обсудим'],
+      ['Уютное кафе и долгие разговоры ☕', 'Я тоже за то, чтобы болтать часами'],
+      ['Что-то необычное, удиви меня 🎲', 'Принято! Придётся постараться 😏'],
+    ],
+  }),
+
+  /* Ребус 2 */
+  () => quiz({
+    rebus: '🍕 + 🎬 + 🛋️', tag: 'Ребус 2',
+    q: 'Что это за план?',
+    options: [
+      ['Открыть пиццерию в кинотеатре', 'Бизнес-идея неплохая, но нет 😄'],
+      ['Переезд', 'Слишком рано для такого 😅'],
+      ['Вечер с пиццей и фильмом', null],
+    ],
+    rightMsg: 'Он самый. Фильм выбираешь ты 🎬',
+  }),
+
+  /* Игра: собери вкусняшки */
+  () => {
+    const GOAL = 10;
+    const good = ['☕', '🍫', '🍩', '🍪', '🧁', '🍓'];
+    const s = h(`<div class="scene">
+      <h2>Собери вкусняшки для прогулки</h2>
+      <p>Лови то, что всплывает. Только 🥦 не бери — это не на свидание 😄</p>
+      <div class="counter" id="c">0 / ${GOAL}</div>
+      <div class="field" id="f"></div>
+      <div class="basket" id="b"></div>
+      <div class="toast" id="t"></div>
+    </div>`);
+    card.append(s);
+    const f = s.querySelector('#f'), c = s.querySelector('#c'), t = s.querySelector('#t'), basket = s.querySelector('#b');
+    let got = 0, done = false, bag = [];
+    answers.snacks = {};
+    const spawn = () => {
+      if (done) return;
+      const bad = Math.random() < .2;
+      const item = bad ? '🥦' : pick(good);
+      const e = document.createElement('div');
+      e.className = 'catch'; e.textContent = item;
+      e.style.left = rand(0, f.clientWidth - 50) + 'px';
+      e.style.animationDuration = rand(2.2, 3.6) + 's';
+      e.addEventListener('pointerdown', (ev) => {
+        ev.preventDefault();
+        if (done) return;
+        const r = e.getBoundingClientRect(), fr = f.getBoundingClientRect();
+        const p = document.createElement('div'); p.className = 'poof';
+        p.style.left = (r.left - fr.left + 10) + 'px'; p.style.top = (r.top - fr.top) + 'px';
+        if (bad) {
+          p.textContent = '-1'; got = Math.max(0, got - 1);
+          const lost = bag.pop(); if (lost) answers.snacks[lost]--;
+          t.textContent = pick(['Брокколи?! Серьёзно? 🥦', 'Нет-нет, брокколи остаётся дома', 'Брокколи украла одну вкусняшку!']);
+          nope();
+        } else {
+          p.textContent = '+1'; got++; bag.push(item); answers.snacks[item] = (answers.snacks[item] || 0) + 1;
+          t.textContent = ''; beep(700 + got * 60, .08);
+        }
+        basket.textContent = bag.join('');
+        f.appendChild(p); p.addEventListener('animationend', () => p.remove());
+        e.remove();
+        c.textContent = `${got} / ${GOAL}`;
+        if (got >= GOAL) {
+          done = true; yay(); confetti(25, good);
+          t.textContent = 'Корзинка собрана! Беру с собой 🧺';
+          setTimeout(next, 1600);
+        }
+      });
+      e.addEventListener('animationend', () => e.remove());
+      f.appendChild(e);
+    };
+    const iv = setInterval(spawn, 550); spawn();
+    cleanups.push(() => clearInterval(iv));
+  },
+
+  /* Комплименты */
+  () => {
+    const list = shuffle([
+      'У тебя очень красивая улыбка 🙂',
+      'С тобой легко и весело разговаривать',
+      'У тебя классное чувство юмора',
+      'Ты очень мило смеёшься',
+      'С тобой время летит слишком быстро ⏳',
+      'У тебя отличный вкус. Ну, раз ты дошла сюда 😏',
+      'Ты очень интересная — хочется узнать тебя лучше',
+    ]);
+    const s = h(`<div class="scene">
+      <div class="emoji">🎰</div>
+      <div class="tag">Автомат с комплиментами</div>
+      <h2>Нажми и получи комплимент</h2>
+      <div class="bubble" id="bub">❔</div>
+      <div class="row" id="btns"><button id="spin">Крутить 🎰</button></div>
+      <p id="left">Осталось бесплатных попыток: 3</p>
+    </div>`);
+    card.append(s);
+    const bub = s.querySelector('#bub'), spin = s.querySelector('#spin'), left = s.querySelector('#left');
+    let i = 0, busy = false;
+    spin.onclick = () => {
+      if (busy) return; busy = true;
+      let k = 0;
+      const roll = setInterval(() => { bub.textContent = pick(['🍒', '⭐', '🔔', '🍋', '7️⃣', '💎']); beep(400 + k * 30, .03, 'square'); k++; }, 70);
+      cleanups.push(() => clearInterval(roll));
+      setTimeout(() => {
+        clearInterval(roll);
+        bub.classList.remove('in'); void bub.offsetWidth; bub.classList.add('in');
+        bub.textContent = list[i % list.length]; i++; yay(); busy = false;
+        if (i < 3) left.textContent = `Осталось бесплатных попыток: ${3 - i}`;
+        if (i === 3) { left.textContent = 'Дальше — по подписке. Шучу, крути сколько хочешь 😄'; spin.textContent = 'Ещё 🎰'; spin.className = 'ghost'; nextBtn(s.querySelector('#btns')); }
+      }, 900);
+    };
+  },
+
+  /* Слайдер оценки */
+  () => {
+    const s = h(`<div class="scene">
+      <div class="emoji">⭐</div>
+      <div class="tag">Минутка честности</div>
+      <h2>Оцени этот квест от 1 до 10</h2>
+      <div class="big" id="v">5</div>
+      <input type="range" id="r" min="1" max="10" value="5">
+      <div class="toast" id="t">Тяни ползунок →</div>
+      <div class="row" id="btns"></div>
+    </div>`);
+    card.append(s);
+    const r = s.querySelector('#r'), v = s.querySelector('#v'), t = s.querySelector('#t');
+    let extended = false, finished = false;
+    const comment = (n) => n <= 2 ? 'Ауч 😅 Принято к сведению...' : n <= 4 ? 'Справедливо, но обидно 🥲'
+      : n <= 6 ? 'Средненько? Я старался!' : n <= 9 ? 'Уже приятно 😊' : '';
+    const paint = () => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
+    r.addEventListener('input', () => {
+      if (finished) return;
+      const val = +r.value; paint();
+      v.textContent = extended ? `${val} / 10` : val;
+      v.style.transform = `scale(${1 + val / r.max * .3})`;
+      if (!extended) {
+        t.textContent = comment(val) || '10? Хм, а если шкалу побольше?..';
+        if (val >= 10) { extended = true; beep(700, .15); r.max = 100; paint(); v.textContent = '10 / 10'; t.textContent = 'Ого, 10! Шкала расширена — вдруг больше? 😏'; }
+      } else if (val >= 100) {
+        finished = true; yay(); confetti(35);
+        v.textContent = '100 / 10'; t.textContent = 'Сто из десяти?! Я польщён 😳';
+        r.disabled = true; nextBtn(s.querySelector('#btns'));
+      } else { t.textContent = 'Ещё чуть-чуть...'; }
+    });
+    paint();
+  },
+
+  /* Стиралка */
+  () => {
+    const s = h(`<div class="scene">
+      <div class="emoji">🎟️</div>
+      <div class="tag">Моментальная лотерея</div>
+      <h2>Сотри и узнай секрет</h2>
+      <p>Води пальцем или мышкой по карточке</p>
+      <div class="scratch"><div class="secret">${CONFIG.secret}</div><canvas></canvas></div>
+      <div class="row" id="btns"></div>
+    </div>`);
+    card.append(s);
+    const cv = s.querySelector('canvas'), box = s.querySelector('.scratch');
+    const dpr = window.devicePixelRatio || 1;
+    const W = box.clientWidth, H = box.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#d8d8e4'); g.addColorStop(.5, '#bfc0cf'); g.addColorStop(1, '#e6e6ef');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    for (let i = 0; i < 60; i++) ctx.fillText('★', rand(0, W), rand(0, H));
+    ctx.font = '700 19px Comfortaa, sans-serif'; ctx.fillStyle = '#7a7a90'; ctx.textAlign = 'center';
+    ctx.fillText('сотри меня', W / 2, H / 2 + 7);
+    ctx.globalCompositeOperation = 'destination-out';
+    let down = false, lastP = null, revealed = false, moves = 0;
+    const pos = (e) => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    const check = () => {
+      if (revealed) return;
+      const d = ctx.getImageData(0, 0, cv.width, cv.height).data;
+      let clear = 0, total = 0;
+      for (let i = 3; i < d.length; i += 64) { total++; if (d[i] === 0) clear++; }
+      if (clear / total > .5) {
+        revealed = true; cv.style.opacity = 0; yay(); confetti(25);
+        setTimeout(() => nextBtn(s.querySelector('#btns')), 600);
+      }
+    };
+    const draw = (p) => {
+      ctx.lineWidth = 40; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(...(lastP || p)); ctx.lineTo(...p); ctx.stroke();
+      ctx.beginPath(); ctx.arc(p[0], p[1], 20, 0, Math.PI * 2); ctx.fill();
+      lastP = p; if (++moves % 12 === 0) check();
+    };
+    cv.addEventListener('pointerdown', (e) => { down = true; lastP = null; cv.setPointerCapture(e.pointerId); draw(pos(e)); });
+    cv.addEventListener('pointermove', (e) => down && draw(pos(e)));
+    const up = () => { down = false; lastP = null; check(); };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  },
+
+  /* Главный вопрос */
+  () => {
+    const s = h(`<div class="scene">
+      <div class="emoji">🙂</div>
+      <div class="tag">Финальный вопрос</div>
+      <h1 style="font-size:40px">Пойдёшь со мной на свидание?</h1>
+      <div class="row"><button id="yes">Да! ✨</button><button class="ghost" id="no">Нет</button></div>
+      <div class="toast" id="t"></div>
+    </div>`);
+    card.append(s);
+    const yes = s.querySelector('#yes'), t = s.querySelector('#t'), em = s.querySelector('.emoji');
+    yes.onclick = next;
+    const faces = ['🙂', '😮', '🥺', '😅', '🙏', '😏'];
+    runaway(s.querySelector('#no'),
+      ['Нет', 'Точно?', 'Подумай ещё 🙂', 'Там будут вкусняшки!', 'Я уже собрал корзинку 🧺', 'Ну пожалуйста 🥺', 'Не поймаешь 😜', 'Кнопка «Да» удобнее', 'Сдавайся 😏'],
+      (n) => {
+        em.textContent = faces[Math.min(n, faces.length - 1)];
+        const sc = Math.min(1 + n * 0.16, 2.4);
+        yes.style.fontSize = (15 * sc) + 'px';
+        yes.style.padding = `${12 * sc}px ${26 * sc}px`;
+        t.textContent = n > 5 ? 'Кнопка «Нет» устала и ушла пить чай ☕' : '';
+        if (n === 4) yes.textContent = 'Ладно, да 😄';
+        if (n === 8) yes.textContent = 'ДА! ✨✨';
+      });
+  },
+
+  /* Когда */
+  () => choice({
+    emoji: '📅', tag: 'Ура! Осталось уточнить', key: 'when',
+    q: 'Когда тебе удобнее?',
+    options: [
+      ['На этих выходных', 'Отлично, записываю!'],
+      ['Вечером на неделе', 'Супер, подстроюсь 🙂'],
+      ['Давай договоримся в переписке', 'Договорились, жду сообщения 💬'],
+    ],
+  }),
+
+  /* Финал: письмо + билет */
+  () => {
+    confetti(120); yay();
+    const s = h(`<div class="scene">
+      <h1>Ура! 🎉</h1>
+      <p>Тебе пришло письмо.<br>Нажми на конверт</p>
+      <div class="envelope" id="env">
+        <div class="back"></div><div class="letter">💌</div><div class="front"></div><div class="flap"></div><div class="seal">🌸</div>
+      </div>
+    </div>`);
+    card.append(s);
+    const env = s.querySelector('#env');
+    env.onclick = () => {
+      if (env.classList.contains('open')) return;
+      env.classList.add('open'); beep(880, .2);
+      setTimeout(() => {
+        s.innerHTML = '';
+        const l = h(`<div class="scene">
+          <div class="paper" id="paper"><span class="cursor"></span></div>
+          <div id="ticketBox" style="width:100%"></div>
+          <div class="row" id="btns"></div>
+        </div>`);
+        s.append(l);
+        typeText(l.querySelector('#paper'), CONFIG.letter, () => {
+          l.querySelector('#ticketBox').append(ticket());
+          confetti(50); yay();
+          setTimeout(() => card.scrollTo({ top: card.scrollHeight, behavior: 'smooth' }), 200);
+          const hint = h(`<p style="width:100%">📸 Сделай скриншот билета и отправь ${CONFIG.fromTo} — так он будет действителен 😉</p>`);
+          const again = h(`<button class="ghost">Пройти ещё раз 🔁</button>`);
+          again.onclick = () => go(0);
+          l.querySelector('#btns').append(hint, again);
+        });
+      }, 1400);
+    };
+  },
+];
+
+function ticket() {
+  const snacks = Object.entries(answers.snacks).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([e]) => e).join(' ') || '☕ 🍫';
+  const num = String(Math.floor(rand(100000, 999999)));
+  return h(`<div class="ticket">
+    <div class="t-sub">Официальное приглашение · № ${num}</div>
+    <div class="t-head">Билет на свидание ✨</div>
+    <div class="t-line"></div>
+    <div class="t-row"><span>Кому</span><b>${CONFIG.to}</b></div>
+    <div class="t-row"><span>От кого</span><b>${CONFIG.from}</b></div>
+    <div class="t-row"><span>Формат</span><b>${answers.format}</b></div>
+    <div class="t-row"><span>Когда</span><b>${answers.when}</b></div>
+    <div class="t-row"><span>С собой</span><b>${snacks}</b></div>
+    <div class="t-foot">Брокколи не допускается 🥦🚫 · Возврату не подлежит</div>
+  </div>`);
+}
+
+function typeText(el, text, done) {
+  let i = 0;
+  const cur = el.querySelector('.cursor');
+  const tick = () => {
+    if (i >= text.length) { cur.remove(); done && done(); return; }
+    cur.before(document.createTextNode(text[i]));
+    card.scrollTop = card.scrollHeight;
+    const ch = text[i++];
+    setTimeout(tick, ch === '\n' ? 240 : /[.,!?—]/.test(ch) ? 170 : 35);
+  };
+  tick();
+}
+
+/* ---------- navigation ---------- */
+function renderProgress() {
+  progress.innerHTML = scenes.map((_, i) => `<span class="${i <= step ? 'on' : ''} ${i === step ? 'cur' : ''}">🩷</span>`).join('');
+}
+function go(i) {
+  cleanups.forEach((f) => f()); cleanups = [];
+  step = i; card.innerHTML = ''; card.scrollTop = 0;
+  renderProgress();
+  scenes[i]();
+}
+function next() { go(Math.min(step + 1, scenes.length - 1)); }
+
+go(0);
+</script>
+</body>
+</html>
