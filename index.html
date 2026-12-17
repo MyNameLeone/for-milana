@@ -65,6 +65,12 @@
   button.opt.chosen{background:linear-gradient(135deg,var(--pink),var(--pink-d));color:#fff;box-shadow:none}
   .runaway{position:fixed;z-index:50;transition:left .28s cubic-bezier(.3,1.6,.5,1),top .28s cubic-bezier(.3,1.6,.5,1);white-space:nowrap}
 
+  .field-input{width:100%;font-family:inherit;font-size:17px;font-weight:600;color:var(--ink);text-align:center;
+    padding:15px 18px;border:0;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 2px var(--rose);outline:none;
+    user-select:text;-webkit-user-select:text;transition:box-shadow .2s}
+  .field-input:focus{box-shadow:inset 0 0 0 2px var(--pink),0 0 0 5px rgba(255,79,139,.15)}
+  .field-input::placeholder{color:#c9a3b6;font-weight:400}
+  .field-input:disabled{opacity:.7}
   .toast{min-height:22px;font-size:14px;color:var(--pink-d);font-weight:700;transition:.3s}
 
   /* game */
@@ -376,17 +382,32 @@ const scenes = [
   }),
 
   /* Выбор еды */
-  () => choice({
-    emoji: '🍽️', tag: 'Ты выбираешь · еда', key: 'food',
-    q: 'Что будем есть?',
-    options: [
-      ['Суши и роллы 🍣', 'Отличный выбор, палочки беру на себя 🥢'],
-      ['Пицца 🍕', 'Классика! Половинки разные?'],
-      ['Бургеры и картошка 🍔', 'Ммм, сочно. Соус чур мне 😄'],
-      ['Что-нибудь сладкое 🍰', 'Десерт вместо ужина? Уважаю'],
-      ['Удиви меня 🎲', 'Принято, что-нибудь придумаю 😏'],
-    ],
-  }),
+  () => {
+    const s = h(`<div class="scene">
+      <div class="emoji">🍽️</div>
+      <div class="tag">Ты выбираешь · еда</div>
+      <h2>Что будем есть?</h2>
+      <p>Напиши что угодно — что захочешь, то и будет 😋</p>
+      <input class="field-input" id="food" type="text" maxlength="40" autocomplete="off" enterkeyhint="done"
+        placeholder="Например: роллы и чай с лимоном">
+      <div class="row"><button id="ok">Записать ✍️</button></div>
+      <div class="toast" id="t"></div>
+    </div>`);
+    card.append(s);
+    const inp = s.querySelector('#food'), t = s.querySelector('#t'), ok = s.querySelector('#ok');
+    let locked = false;
+    const submit = () => {
+      if (locked) return;
+      const v = inp.value.trim().replace(/\s+/g, ' ');
+      if (!v) { shake(); t.textContent = 'Напиши хоть что-нибудь 🙂'; inp.focus(); return; }
+      locked = true; inp.blur(); inp.disabled = true; ok.disabled = true;
+      answers.food = v; yay(); confetti(20, ['🍽️', '😋', '✨', '🍴']);
+      t.textContent = `«${v}» — записал! Будет 👌`;
+      setTimeout(next, 1800);
+    };
+    ok.onclick = submit;
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+  },
 
   /* Выбор фильма */
   () => choice({
