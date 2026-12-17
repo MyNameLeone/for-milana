@@ -12,7 +12,7 @@
     --hand:'Caveat','Segoe Print','Comic Sans MS',cursive;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;height:100%;overflow:hidden}
+  html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
   body{
     font-family:'Comfortaa',system-ui,sans-serif;color:var(--ink);
     background:radial-gradient(circle at 20% 15%,#ffe3ee 0,transparent 45%),
@@ -30,7 +30,7 @@
   #progress span.cur{transform:scale(1.35)}
 
   .card{
-    position:relative;z-index:1;width:min(92vw,440px);min-height:420px;max-height:88vh;overflow:auto;padding:32px 24px 26px;
+    position:relative;z-index:1;width:min(92vw,440px);min-height:420px;max-height:88vh;max-height:86dvh;-webkit-overflow-scrolling:touch;overflow:auto;padding:32px 24px 26px;
     background:rgba(255,255,255,.8);backdrop-filter:blur(10px);border-radius:28px;
     box-shadow:0 20px 60px rgba(224,51,111,.25),inset 0 0 0 2px rgba(255,255,255,.8);
     text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
@@ -147,6 +147,7 @@ const CONFIG = {
   to: 'Милана',
   from: 'Лев',
   fromTo: 'Льву',
+  fromWith: 'Львом',
   secret: 'Мне очень нравится проводить с тобой время 🙂',
   letter:
 `Милана,
@@ -161,7 +162,7 @@ const CONFIG = {
 
 const card = document.getElementById('card');
 const progress = document.getElementById('progress');
-const answers = { format: 'Сюрприз от Льва 🎁', when: 'Когда скажешь', snacks: {} };
+const answers = { format: 'Сюрприз 🎁', when: 'Когда скажешь', food: 'На твой выбор', movie: 'На твой выбор', snacks: {} };
 let cleanups = [];
 let step = 0;
 
@@ -229,10 +230,15 @@ function runaway(btn, phrases, onFlee) {
     n++;
     btn.textContent = phrases[Math.min(n, phrases.length - 1)];
     const w = btn.offsetWidth, hh = btn.offsetHeight, m = 14;
+    // не прыгаем на кнопку «Да» и на текст вопроса
+    const yesBtn = card.querySelector('#yes');
+    const avoid = [];
+    if (yesBtn) { const r = yesBtn.getBoundingClientRect(); avoid.push([r.left - 24, r.top - 24, r.right + 24, r.bottom + 24]); }
+    const hit = (x, y) => avoid.some(([l, t, r, b]) => x < r && x + w > l && y < b && y + hh > t);
     let x, y, tries = 0;
-    const cr = card.getBoundingClientRect();
     do { x = rand(m, innerWidth - w - m); y = rand(m + 40, innerHeight - hh - m); tries++; }
-    while (tries < 20 && x + w > cr.left && x < cr.right && y + hh > cr.bottom - 130 && y < cr.bottom);
+    while (tries < 60 && hit(x, y));
+    if (hit(x, y)) { x = m; y = innerHeight - hh - m; }
     btn.style.left = x + 'px'; btn.style.top = y + 'px';
     beep(rand(500, 900), .06, 'square');
     onFlee && onFlee(n);
@@ -323,12 +329,12 @@ const scenes = [
 
   /* Ребус 1 */
   () => quiz({
-    rebus: '⛸️ ❄️ ☕', tag: 'Ребус 1 · угадай по эмодзи',
+    rebus: '⛸️ ❄️ 🍵', tag: 'Ребус 1 · угадай по эмодзи',
     q: 'Что я предлагаю?',
     options: [
       ['Стать фигуристами', 'Олимпиада подождёт 😅'],
-      ['Заморозить кофе', 'Звучит как преступление ☕'],
-      ['Каток, а потом согреться кофе', null],
+      ['Заварить чай прямо на льду', 'Звучит как эксперимент, но нет 🧊'],
+      ['Каток, а потом согреться чаем', null],
     ],
     rightMsg: 'Да! Обещаю держать, если будешь падать 😄',
   }),
@@ -352,27 +358,53 @@ const scenes = [
     options: [
       ['Прогулка по зимнему городу ❄️', 'Отлично, найду самые красивые улицы'],
       ['Кино и огромный попкорн 🍿', 'Чур, сладкий! Или солёный? Обсудим'],
-      ['Уютное кафе и долгие разговоры ☕', 'Я тоже за то, чтобы болтать часами'],
+      ['Уютное кафе, чай и долгие разговоры 🍵', 'Я тоже за то, чтобы болтать часами'],
       ['Что-то необычное, удиви меня 🎲', 'Принято! Придётся постараться 😏'],
     ],
   }),
 
   /* Ребус 2 */
   () => quiz({
-    rebus: '🍕 + 🎬 + 🛋️', tag: 'Ребус 2',
+    rebus: '🍽️ + 🎬 + 🛋️', tag: 'Ребус 2',
     q: 'Что это за план?',
     options: [
-      ['Открыть пиццерию в кинотеатре', 'Бизнес-идея неплохая, но нет 😄'],
+      ['Открыть ресторан в кинотеатре', 'Бизнес-идея неплохая, но нет 😄'],
       ['Переезд', 'Слишком рано для такого 😅'],
-      ['Вечер с пиццей и фильмом', null],
+      ['Вечер со вкусной едой и фильмом', null],
     ],
-    rightMsg: 'Он самый. Фильм выбираешь ты 🎬',
+    rightMsg: 'Он самый! И фильм, и еду выбираешь ты 👑',
+  }),
+
+  /* Выбор еды */
+  () => choice({
+    emoji: '🍽️', tag: 'Ты выбираешь · еда', key: 'food',
+    q: 'Что будем есть?',
+    options: [
+      ['Суши и роллы 🍣', 'Отличный выбор, палочки беру на себя 🥢'],
+      ['Пицца 🍕', 'Классика! Половинки разные?'],
+      ['Бургеры и картошка 🍔', 'Ммм, сочно. Соус чур мне 😄'],
+      ['Что-нибудь сладкое 🍰', 'Десерт вместо ужина? Уважаю'],
+      ['Удиви меня 🎲', 'Принято, что-нибудь придумаю 😏'],
+    ],
+  }),
+
+  /* Выбор фильма */
+  () => choice({
+    emoji: '🎬', tag: 'Ты выбираешь · кино', key: 'movie',
+    q: 'Какой фильм смотрим?',
+    options: [
+      ['Комедия 😂', 'Будем смеяться так, что соседи услышат'],
+      ['Ужастик 👻', 'Обещаю бояться не громче тебя 😅'],
+      ['Мультфильм 🦁', 'Лучший выбор, без вариантов'],
+      ['Что-нибудь новогоднее 🎄', 'Идеально для декабря ✨'],
+      ['Выберу на месте 🍿', 'Договорились, решаешь в моменте'],
+    ],
   }),
 
   /* Игра: собери вкусняшки */
   () => {
     const GOAL = 10;
-    const good = ['☕', '🍫', '🍩', '🍪', '🧁', '🍓'];
+    const good = ['🍵', '🍫', '🍩', '🍪', '🧁', '🍓'];
     const s = h(`<div class="scene">
       <h2>Собери вкусняшки для прогулки</h2>
       <p>Лови то, что всплывает. Только 🥦 не бери — это не на свидание 😄</p>
@@ -564,7 +596,7 @@ const scenes = [
         const sc = Math.min(1 + n * 0.16, 2.4);
         yes.style.fontSize = (15 * sc) + 'px';
         yes.style.padding = `${12 * sc}px ${26 * sc}px`;
-        t.textContent = n > 5 ? 'Кнопка «Нет» устала и ушла пить чай ☕' : '';
+        t.textContent = n > 5 ? 'Кнопка «Нет» устала и ушла пить чай 🍵' : '';
         if (n === 4) yes.textContent = 'Ладно, да 😄';
         if (n === 8) yes.textContent = 'ДА! ✨✨';
       });
@@ -604,34 +636,114 @@ const scenes = [
           <div class="row" id="btns"></div>
         </div>`);
         s.append(l);
-        typeText(l.querySelector('#paper'), CONFIG.letter, () => {
-          l.querySelector('#ticketBox').append(ticket());
+        typeText(l.querySelector('#paper'), CONFIG.letter, async () => {
+          const { img, file } = await ticketImage();
+          const box = l.querySelector('#ticketBox');
+          box.append(img);
           confetti(50); yay();
           setTimeout(() => card.scrollTo({ top: card.scrollHeight, behavior: 'smooth' }), 200);
-          const hint = h(`<p style="width:100%">📸 Сделай скриншот билета и отправь ${CONFIG.fromTo} — так он будет действителен 😉</p>`);
+
+          const btns = l.querySelector('#btns');
+          const canShare = navigator.canShare && navigator.canShare({ files: [file] });
+          const send = h(`<button>${canShare ? `Отправить билет ${CONFIG.fromTo} 📤` : 'Сохранить билет как фото 📸'}</button>`);
+          send.onclick = async () => {
+            if (canShare) {
+              try { await navigator.share({ files: [file] }); return; }
+              catch (e) { if (e.name === 'AbortError') return; }
+            }
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(file); a.download = file.name;
+            document.body.append(a); a.click(); a.remove();
+          };
+          const hint = h(`<p style="width:100%">${canShare
+            ? `Нажми кнопку и выбери чат с ${CONFIG.fromWith} — билет уйдёт фоткой 📸`
+            : `Сохрани фото и отправь его ${CONFIG.fromTo} 📸`}<br><small>Или зажми картинку билета → «Сохранить фото»</small></p>`);
           const again = h(`<button class="ghost">Пройти ещё раз 🔁</button>`);
           again.onclick = () => go(0);
-          l.querySelector('#btns').append(hint, again);
+          btns.append(send, hint, again);
         });
       }, 1400);
     };
   },
 ];
 
-function ticket() {
-  const snacks = Object.entries(answers.snacks).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([e]) => e).join(' ') || '☕ 🍫';
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };
+
+/* Рисуем билет на canvas, чтобы его можно было сохранить/отправить как фото */
+async function ticketImage() {
+  try { await document.fonts.ready; } catch (e) {}
+  const snacks = Object.entries(answers.snacks).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1])
+    .slice(0, 5).map(([e]) => e).join(' ') || '🍵 🍫';
   const num = String(Math.floor(rand(100000, 999999)));
-  return h(`<div class="ticket">
-    <div class="t-sub">Официальное приглашение · № ${num}</div>
-    <div class="t-head">Билет на свидание ✨</div>
-    <div class="t-line"></div>
-    <div class="t-row"><span>Кому</span><b>${CONFIG.to}</b></div>
-    <div class="t-row"><span>От кого</span><b>${CONFIG.from}</b></div>
-    <div class="t-row"><span>Формат</span><b>${answers.format}</b></div>
-    <div class="t-row"><span>Когда</span><b>${answers.when}</b></div>
-    <div class="t-row"><span>С собой</span><b>${snacks}</b></div>
-    <div class="t-foot">Брокколи не допускается 🥦🚫 · Возврату не подлежит</div>
-  </div>`);
+  const rows = [
+    ['Кому', CONFIG.to],
+    ['От кого', CONFIG.from],
+    ['Формат', answers.format],
+    ['Когда', answers.when],
+    ['Еда', answers.food],
+    ['Фильм', answers.movie],
+    ['С собой', snacks],
+  ];
+  const S = 2, W = 640, P = 40, LABEL_W = 130, VAL_W = W - P * 2 - LABEL_W;
+  const BODY = "Comfortaa, system-ui, sans-serif", HAND = "Caveat, 'Segoe Print', cursive";
+  const c = document.createElement('canvas'), x = c.getContext('2d');
+
+  const wrap = (text, maxW, font) => {
+    x.font = font;
+    const words = String(text).split(' '), lines = []; let line = '';
+    for (const w of words) {
+      const test = line ? line + ' ' + w : w;
+      if (x.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test;
+    }
+    lines.push(line); return lines;
+  };
+  const VALF = `700 23px ${BODY}`, LH = 32;
+  const wrapped = rows.map(([k, v]) => [k, wrap(v, VAL_W, VALF)]);
+  const headH = 175, rowsH = wrapped.reduce((s, [, ls]) => s + ls.length * LH + 14, 0), footH = 90;
+  const H = headH + rowsH + footH;
+  c.width = W * S; c.height = H * S; x.scale(S, S);
+
+  // фон
+  x.fillStyle = '#fff0f5'; x.fillRect(0, 0, W, H);
+  const g = x.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#ff7aa6'); g.addColorStop(.6, '#ff4f8b'); g.addColorStop(1, '#e0336f');
+  x.fillStyle = g; x.beginPath(); x.roundRect(10, 10, W - 20, H - 20, 34); x.fill();
+  // блёстки
+  x.fillStyle = 'rgba(255,255,255,.18)';
+  for (let i = 0; i < 40; i++) { x.beginPath(); x.arc(rand(20, W - 20), rand(20, H - 20), rand(1, 3.5), 0, 7); x.fill(); }
+
+  x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
+  x.font = `700 15px ${BODY}`; x.globalAlpha = .85;
+  x.fillText(`ОФИЦИАЛЬНОЕ ПРИГЛАШЕНИЕ · № ${num}`, P, 62);
+  x.globalAlpha = 1; x.font = `700 50px ${HAND}`;
+  x.fillText('Билет на свидание ✨', P, 122);
+
+  // линия отрыва с вырезами
+  const cutY = 150;
+  x.setLineDash([10, 9]); x.strokeStyle = 'rgba(255,255,255,.6)'; x.lineWidth = 2.5;
+  x.beginPath(); x.moveTo(P - 8, cutY); x.lineTo(W - P + 8, cutY); x.stroke(); x.setLineDash([]);
+  x.fillStyle = '#fff0f5';
+  [10, W - 10].forEach((cx) => { x.beginPath(); x.arc(cx, cutY, 16, 0, 7); x.fill(); });
+
+  let y = headH + 8;
+  for (const [k, ls] of wrapped) {
+    x.fillStyle = 'rgba(255,255,255,.8)'; x.font = `600 19px ${BODY}`;
+    x.fillText(k, P, y);
+    x.fillStyle = '#fff'; x.font = VALF;
+    ls.forEach((ln, i) => x.fillText(ln, P + LABEL_W, y + i * LH));
+    y += ls.length * LH + 14;
+  }
+  x.fillStyle = 'rgba(255,255,255,.85)'; x.font = `600 15px ${BODY}`;
+  x.fillText('Брокколи не допускается 🥦🚫 · Возврату не подлежит', P, H - 52);
+  x.font = `700 26px ${HAND}`;
+  x.fillText(`Предъявить ${CONFIG.fromTo} 😉`, P, H - 24);
+
+  const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+  const file = new File([blob], 'bilet-na-svidanie.png', { type: 'image/png' });
+  const img = new Image();
+  img.src = URL.createObjectURL(blob); img.alt = 'Билет на свидание';
+  img.style.cssText = 'width:100%;border-radius:18px;display:block;box-shadow:0 12px 30px rgba(224,51,111,.3);animation:pop .6s cubic-bezier(.2,1.4,.4,1)';
+  return { img, file };
 }
 
 function typeText(el, text, done) {
